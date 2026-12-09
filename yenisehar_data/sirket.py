@@ -200,6 +200,69 @@ def board(now=None):
                     JOIN employees e ON e.id = c.assigned_employee_id WHERE c.status != 'Bağlandı' ORDER BY c.deadline""")
 
 
+# ------------------------------------------------------------------ maliyyə və audit
+
+def vendor_profile(name):
+    """Təchizatçı haqqında hər şey: qeydiyyat, ünvan, təsisçilər, qalib gəldiyi tenderlər, fakturalar və ödənişlər."""
+    v = query("SELECT v.*, s.ad AS kuce FROM vendors v JOIN streets s ON s.id = v.kuce_id WHERE v.ad LIKE ?", (f"%{name}%",))
+    if not v:
+        return None
+    v = v[0]
+    v["tesisciler"] = query("SELECT o.ad_soyad, o.dogum_ili, o.pay_faiz, s.ad AS kuce, o.bina FROM vendor_owners o "
+                            "JOIN streets s ON s.id = o.kuce_id WHERE o.vendor_id = ?", (v["id"],))
+    v["tenderler"] = query("SELECT nomre, mevzu, elan_tarixi, usul, texmini_deyer_azn, qalib_qiymet_azn, teklif_sayi, komissiya_sedri_id, qeyd "
+                           "FROM tenders WHERE qalib_vendor_id = ? ORDER BY elan_tarixi", (v["id"],))
+    v["fakturalar"] = query("SELECT COUNT(*) AS say, ROUND(SUM(mebleg_azn), 2) AS cemi_azn, SUM(work_order_id IS NULL) AS is_sifarissiz "
+                            "FROM invoices WHERE vendor_id = ?", (v["id"],))[0]
+    return v
+
+
+def tender_details(nomre):
+    """Tender və bütün təkliflər: qiymət, təqdim vaxtı, IP ünvanı."""
+    t = query("SELECT * FROM tenders WHERE nomre = ?", (nomre,))
+    if not t:
+        return None
+    t = t[0]
+    t["teklifler"] = query("SELECT v.ad AS sirket, b.qiymet_azn, b.teqdim_vaxti, b.ip_unvan, b.netice FROM tender_bids b "
+                           "JOIN vendors v ON v.id = b.vendor_id WHERE b.tender_id = ? ORDER BY b.qiymet_azn", (t["id"],))
+    return t
+
+
+def invoices_of(vendor_name=None, department_id=None, date_from="2024-01-01", date_to="2026-12-31"):
+    """Hesab-fakturalar, ödənişləri ilə birlikdə (filtrlə)."""
+    sql = ("SELECT i.*, v.ad AS sirket, p.tarix AS odenis_tarixi, p.alan_iban, v.iban AS sirketin_iban FROM invoices i "
+           "JOIN vendors v ON v.id = i.vendor_id LEFT JOIN payments p ON p.invoice_id = i.id WHERE i.tarix BETWEEN ? AND ?")
+    params = [date_from, date_to]
+    if vendor_name: sql += " AND v.ad LIKE ?"; params.append(f"%{vendor_name}%")
+    if department_id: sql += " AND i.sobe_id = ?"; params.append(department_id)
+    return query(sql + " ORDER BY i.tarix", params)
+
+
+def payroll_of(employee_id):
+    """İşçinin aylıq əmək haqqı tarixçəsi."""
+    return query("SELECT * FROM payroll WHERE employee_id = ? ORDER BY ay", (employee_id,))
+
+
+def employee_activity(employee_id):
+    """İşçinin real fəaliyyəti: icra etdiyi müraciətlər, status hadisələri, haqqında etik şikayətlər."""
+    return query("""SELECT (SELECT COUNT(*) FROM complaints WHERE assigned_employee_id = ?) AS muracietler,
+                           (SELECT COUNT(*) FROM complaint_events WHERE employee_id = ?) AS hadiseler,
+                           (SELECT COUNT(*) FROM ethics_reports WHERE haqqinda_employee_id = ?) AS etik_sikayetler""",
+                 (employee_id, employee_id, employee_id))[0]
+
+
+def fuel_of(vehicle_id):
+    """Nəqliyyat vasitəsinin yanacaq alışları və çən tutumu."""
+    return query("SELECT f.*, v.cen_tutumu_litr, v.dovlet_nomresi FROM fuel_transactions f JOIN vehicles v ON v.id = f.vehicle_id "
+                 "WHERE f.vehicle_id = ? ORDER BY f.vaxt", (vehicle_id,))
+
+
+def market_price(code):
+    """Malın bazar qiyməti (qiymət kataloqu)."""
+    rows = query("SELECT * FROM price_catalog WHERE kod = ?", (code,))
+    return rows[0] if rows else None
+
+
 if __name__ == "__main__":
     demo_now = datetime(2026, 12, 10, 20, 30)  # sabahkı demo vaxtı
     counts = query("SELECT (SELECT COUNT(*) FROM complaints) m, (SELECT COUNT(*) FROM employees) i, (SELECT COUNT(*) FROM citizens) v, "
@@ -223,3 +286,7 @@ if __name__ == "__main__":
     for r in department_stats()[:5]:
         print(f"   {r['sobe']:<30} {r['cemi']:>5} müraciət | SLA {r['sla_emel_faiz']}% (hədəf {r['hedef_sla']}%) | məmnunluq {r['memnunluq']}")
     print("6) Vaxtı keçmiş açıq müraciətlər:", len(overdue_complaints(demo_now)))
+
+    fin = query("SELECT (SELECT COUNT(*) FROM invoices) f, (SELECT ROUND(SUM(mebleg_azn)) FROM payments) p, (SELECT COUNT(*) FROM tenders) t, "
+                "(SELECT COUNT(*) FROM vendors) v")[0]
+    print(f"\n7) Maliyyə: {fin['f']} hesab-faktura, {fin['t']} tender/kotirovka, {fin['v']} təchizatçı, cəmi ödəniş {fin['p']:,.0f} AZN")

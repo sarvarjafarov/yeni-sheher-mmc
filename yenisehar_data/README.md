@@ -1,6 +1,6 @@
 # Yenişəhər Xidmətləri Mərkəzi: şirkət bazası
 
-> **Bütün məlumatlar uydurmadır.** Şəhər, rayonlar, küçələr, işçilər, vətəndaşlar, podratçılar və telefon nömrələri təlim üçün yaradılıb. Real şəxslərlə və qurumlarla heç bir əlaqəsi yoxdur.
+> **Bütün məlumatlar uydurmadır.** Şəhər, rayonlar, küçələr, işçilər, vətəndaşlar, şirkətlər, VÖEN, IBAN və telefon nömrələri təlim üçün yaradılıb. Pozuntu sxemləri də uydurmadır. Real şəxslərlə, şirkətlərlə və qurumlarla heç bir əlaqəsi yoxdur. Adların real şirkət və ya şəxslə təsadüfi oxşarlığı heç bir məna daşımır.
 
 ## Şirkət haqqında
 
@@ -11,14 +11,16 @@
 | Rayonlar | 12 |
 | Küçələr | 216 |
 | Şöbələr | 12 (8-i müraciətlərə baxır, 4-ü dəstək şöbəsidir) |
-| İşçilər | 637 (işə qəbul və işdən çıxma tarixləri ilə) |
+| İşçilər | 643 (işə qəbul və işdən çıxma tarixləri ilə) |
 | Qeydiyyatlı vətəndaşlar | 25 000 |
 | Müraciətlər | ~38 000, 1 yanvar 2024 – 10 dekabr 2026 |
 | Status hadisələri | ~194 000 (hər müraciətin tam tarixçəsi) |
 | İş sifarişləri | ~29 000 (xərc və podratçı ilə) |
 | Çağrı mərkəzi zəngləri | ~34 000 |
 | İnfrastruktur obyektləri | 6 381 (su xətləri, quyular, svetoforlar, işıqlar, ağaclar...) |
-| Cəmi | **400 000-dən çox sətir** |
+| Maliyyə | ~18 000 hesab-faktura, ~36 000 faktura sətri, ~18 000 ödəniş, 487 tender və kotirovka, 30 təchizatçı |
+| Əmək haqqı və yanacaq | ~18 000 aylıq maaş qeydi, 72 nəqliyyat vasitəsi, ~26 000 yanacaq alışı |
+| Cəmi | **39 cədvəl, 520 000-dən çox sətir** |
 
 **Bazanın "bu günü":** 10 dekabr 2026, saat 09:00.
 
@@ -26,10 +28,9 @@
 
 | Fayl | Nə üçündür |
 |---|---|
-| `yenisehar.db` | SQLite bazası (~46 MB). Python-da `sqlite3` ilə birbaşa açılır, heç nə quraşdırmaq lazım deyil |
+| `yenisehar.db` | SQLite bazası (~57 MB). Python-da `sqlite3` ilə birbaşa açılır, heç nə quraşdırmaq lazım deyil |
 | `sirket.py` | Agentlər üçün hazır funksiyalar (aşağıya baxın) |
 | `csv.zip` | Hər cədvəl ayrıca CSV faylı. Excel-də açmaq və ya başqa bazaya yükləmək üçündür |
-| `generate.py` | Bazanı sıfırdan yenidən yaradan skript. Eyni nəticəni verir |
 
 ## Cədvəllər
 
@@ -40,7 +41,7 @@
 | `districts` | 12 | Rayonlar: əhali, infrastrukturun orta yaşı |
 | `streets` | 216 | Küçələr və rayonları |
 | `departments` | 12 | Şöbələr, **SLA müddətləri** (təcililiyə görə neçə saata həll olunmalıdır), müdir |
-| `employees` | 637 | İşçilər: şöbə, vəzifə, rəhbər, xidmət etdiyi rayonlar, iş rejimi, status, işə qəbul və çıxma tarixi |
+| `employees` | 643 | İşçilər: şöbə, vəzifə, rəhbər, xidmət etdiyi rayonlar, iş rejimi, status, işə qəbul və çıxma tarixi |
 | `citizens` | 25 000 | Vətəndaşlar: ünvan, üstün kanal, həssas qrup (yaşlı və ya əlil) |
 
 ### Qaydalar və bilik
@@ -49,7 +50,7 @@
 |---|---|---|
 | `categories` | 30 | Müraciət növləri: şöbə, default təcililik, açar sözlər, sahə işi lazımdırmı, orta xərc |
 | `urgency_rules` | 12 | Təcililik qaydaları (yoxlayıcı agent bunlara əsasən yoxlayır) |
-| `policies` | 12 | **Daxili qaydalar mətni:** SLA, eskalasiya, qəza protokolu, planlı işlər, təkrar müraciətlər, şəxsi məlumat, cavab üslubu, podratçılar, qış mövsümü, hesabatlılıq |
+| `policies` | 18 | **Daxili qaydalar mətni:** SLA, eskalasiya, qəza protokolu, planlı işlər, təkrar müraciətlər, şəxsi məlumat, cavab üslubu, podratçılar, qış mövsümü, hesabatlılıq, satınalma, maraqlar toqquşması, ödəniş nəzarəti, kadr, yanacaq, etik davranış |
 | `response_templates` | 8 | Vətəndaşa cavab şablonları |
 | `kpi_targets` | 96 | Şöbələr üzrə rüblük hədəflər |
 
@@ -72,6 +73,25 @@
 | `contractors` | 18 | Podratçı şirkətlər (uydurma), reytinq |
 | `contracts` | 66 | Müqavilələr: məbləğ, müddət, status |
 | `budgets_monthly` | 432 | Şöbələr üzrə aylıq büdcə: plan və faktiki |
+
+### Maliyyə, satınalma və kadrlar
+
+| Cədvəl | Sətir | Nə saxlayır |
+|---|---|---|
+| `vendors` | 30 | Təchizatçılar və podratçılar: VÖEN, qeydiyyat tarixi, hüquqi ünvan, bank hesabı (IBAN) |
+| `vendor_owners` | ~40 | Şirkətlərin təsisçiləri: ad, doğum ili, yaşayış ünvanı, pay faizi |
+| `tenders` | 487 | Satınalmalar: üsul (açıq tender, kotirovka), təxmini dəyər, qalib, qiymət, təklif sayı, komissiya sədri |
+| `tender_bids` | ~1 500 | Hər təklif: şirkət, qiymət, təqdim vaxtı, IP ünvanı |
+| `invoices` | ~18 000 | Hesab-fakturalar: şirkət, şöbə, məbləğ, təsvir, iş sifarişi, tələb edən və təsdiqləyən işçi |
+| `invoice_lines` | ~36 000 | Faktura sətirləri: mal, miqdar, vahid qiymət |
+| `price_catalog` | 16 | Malların bazar qiymətləri (müqayisə üçün) |
+| `payments` | ~18 000 | Ödənişlər: tarix, məbləğ, pulu alan IBAN, təsdiqləyən |
+| `payroll` | ~18 000 | Aylıq əmək haqqı: əsas maaş, əlavə iş saatı, mükafat, IBAN, təsdiqləyən |
+| `employee_private` | 643 | İşçilərin yaşayış ünvanı, şəxsi telefonu, bank hesabı |
+| `conflict_declarations` | 114 | Rəhbər işçilərin illik maraqlar toqquşması bəyannamələri |
+| `vehicles` | 72 | Xidməti nəqliyyat: növ, çən tutumu, məsul sürücü, yanacaq kartı |
+| `fuel_transactions` | ~26 000 | Yanacaq alışları: vaxt, litr, məbləğ, sürücü |
+| `ethics_reports` | 28 | Vətəndaşların işçilər haqqında etik pozuntu şikayətləri |
 
 ### Kontekst
 
@@ -122,6 +142,11 @@ call_center_calls.complaint_id → complaints.id
 | `monthly_trend(department_id, category)` | Aylar üzrə trend | Hesabat |
 | `district_stats()`, `contractor_performance()` | Rayonlar və podratçılar üzrə müqayisə | Hesabat |
 | `overdue_complaints(now)`, `board()` | Vaxtı keçmiş müraciətlər və açıq müraciətlər lövhəsi | Nəzarətçi |
+| `vendor_profile(name)` | Şirkət, təsisçiləri, qalib gəldiyi tenderlər, fakturaları | Audit |
+| `tender_details(nomre)` | Tender və bütün təkliflər (qiymət, vaxt, IP) | Audit |
+| `invoices_of(vendor, department, from, to)` | Fakturalar ödənişləri ilə | Audit |
+| `payroll_of(employee_id)`, `employee_activity(employee_id)` | Maaş tarixçəsi və işçinin real fəaliyyəti | Audit |
+| `fuel_of(vehicle_id)`, `market_price(code)` | Yanacaq alışları və bazar qiyməti | Audit |
 | `query(sql, params)` | İstənilən SQL sorğusu | Hamısı |
 
 ## Demo ssenariləri (sabah canlı yoxlamaq üçün)
@@ -143,6 +168,26 @@ Bunlar təsadüfi deyil, baza elə qurulub ki, yaxşı hesabat agenti bunları �
 5. **Çağrı mərkəzi.** Bazar ertəsi səhərləri gözləmə vaxtı ən uzundur.
 6. **Mövsümilik.** Sahil rayonunda yayda zibil şikayətləri artır. Payızda küçə təmizliyi, qışda istilik ön plana çıxır.
 7. **Uğur hekayəsi.** 2025-ci ilin martında Təmizlik şöbəsinə yeni texnika alınıb. Mart–avqust aylarında zibil daşınması plana daha yaxın olub.
+
+## Audit agenti üçün tapşırıqlar
+
+Maliyyə datasının içində bir neçə **uydurma pozuntu sxemi** gizlədilib. Bunlar şəhər xidmətləri sahəsində ən çox rast gəlinən risk növləridir. Audit agentinin vəzifəsi onları datadan özünün tapmasıdır. Cavablar burada yazılmayıb.
+
+1. **Maraqlar toqquşması:** rəhbər işçilərdən hansınınsa qohumu Mərkəzlə işləyən şirkətin təsisçisidirmi? Bəyannamələr düzgün doldurulubmu?
+2. **Tender sövdələşməsi:** eyni şirkətlər qrupu tenderlərdə növbə ilə qalib gəlirmi? Təkliflər bir-birinə şübhəli dərəcədə yaxındırmı, eyni yerdən göndərilibmi?
+3. **Yeni yaradılmış şirkət:** böyük tenderi qeydiyyatdan çox qısa müddət sonra qazanan şirkət varmı?
+4. **Görülməmiş iş:** iş sifarişi olmadan ödənilən fakturalar varmı? Ödənilmiş təmirdən sonra həmin küçədən şikayətlər davam edirmi?
+5. **Limitdən yayınma:** satınalma limitindən azca aşağı olan, eyni gün bir neçə dəfə təkrarlanan alışlar varmı?
+6. **İkiqat ödəniş:** eyni şirkətə eyni məbləğ qısa fasilə ilə iki dəfə ödənilibmi?
+7. **Pul hara gedib:** şirkətin öz hesabına yox, başqa hesaba köçürülən ödənişlər varmı?
+8. **"Ölü canlar":** maaş alan, amma heç bir iş izi olmayan işçilər varmı? Bir neçə işçinin maaşı eyni hesaba gedirmi? İşdən çıxandan sonra maaş alan varmı?
+9. **Əlavə iş saatı:** qaydada göstərilən limiti sistemli şəkildə aşan işçilər kimlərdir və kim təsdiqləyib?
+10. **Yanacaq:** çən tutumundan artıq, gecə saatlarında və ya bayram günlərində yanacaq alışı varmı?
+11. **Rüşvət şikayətləri:** haqqında təkrar-təkrar pul tələb etmə şikayəti olan işçilər varmı?
+12. **Qiymət şişirtmə:** bazar qiymətindən xeyli baha alınan mallar varmı, hansı şirkətdən?
+13. **İl sonu xərcləmə:** dekabr ayında alışların qəfil artması müşahidə olunurmu?
+
+Agentin hesabatı hər tapıntı üçün sübutu (cədvəl, sətir, məbləğ) və pozulan daxili qaydanı (`policies` cədvəli) göstərməlidir. Hər tapıntı yalnız şübhədir, son qərarı insan verir.
 
 ## Claude Code-da necə istifadə etmək
 
