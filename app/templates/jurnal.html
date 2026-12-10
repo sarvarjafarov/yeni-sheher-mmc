@@ -1,0 +1,65 @@
+{% extends "baza.html" %}
+{% block basliq %}{{ m.tracking_no }}{% endblock %}
+{% block sinif %}genis{% endblock %}
+{% block mezmun %}
+<p class="geri"><a href="/lovhe">‹ Açıq müraciətlər</a></p>
+<section>
+  <div class="sobe-ust"><h1 class="kicik">{{ m.tracking_no }}</h1><p>{{ m.status }}{% if gecikib %}, <span class="gec">gecikib</span>{% endif %}</p></div>
+  <p class="cavab">{{ m.text }}</p>
+  <dl class="melumat">
+    <div><dt>Problem</dt><dd>{{ m.kateqoriya }}</dd></div>
+    <div><dt>Şöbə</dt><dd>{{ m.sobe }}</dd></div>
+    <div><dt>Təcililik</dt><dd>{{ m.urgency }}</dd></div>
+    <div><dt>Ünvan</dt><dd>{{ m.kuce }}, {{ m.rayon }} rayonu</dd></div>
+    <div><dt>İcraçı</dt><dd>{{ m.icraci or "təyin edilməyib" }}</dd></div>
+    <div><dt>Son tarix</dt><dd>{{ m.deadline|tarix }}</dd></div>
+    {% if m.esas_nomre %}<div><dt>Əsas müraciət</dt><dd><a href="/lovhe/{{ m.esas_nomre }}">{{ m.esas_nomre }}</a></dd></div>{% endif %}
+    {% if m.planli_is %}<div><dt>Planlı iş</dt><dd>{{ m.planli_is }}, bitir {{ m.planli_bitme|tarix }}</dd></div>{% endif %}
+  </dl>
+</section>
+
+{% if analiz %}
+<section class="analiz{{ ' var' if tapintilar }}">
+  <div class="sobe-ust"><h2>Analiz</h2>{% if tapintilar %}<p>{{ tapintilar|length }} tapıntı</p>{% endif %}</div>
+  {% if tapintilar %}
+  {% for t in tapintilar %}
+  <article class="tapinti">
+    <div class="qerar-ust"><h3>{{ t.nov }}</h3><span class="risk {{ {'yüksək': 'yuksek', 'orta': 'orta-risk'}.get(t.risk, 'asagi') }}">{{ t.risk }} risk</span></div>
+    <dl>
+      <dt>Sübut</dt><dd>{{ t.subut }}</dd>
+      {% if t.izah %}<dt>İzah</dt><dd>{{ t.izah }}</dd>{% endif %}
+      {% if t.tovsiye %}<dt>Tövsiyə</dt><dd><strong>{{ t.tovsiye }}</strong></dd>{% endif %}
+    </dl>
+  </article>
+  {% endfor %}
+  <p class="serh">Tapıntılar şübhədir, son qərarı insan verir.</p>
+  {% elif analiz == "gözləyir" %}<p class="bos">Analiz gedir, səhifəni bir azdan yeniləyin.</p>
+  {% elif analiz == "xəta" %}<p class="bos">Analiz tamamlanmadı. Səbəbi agent jurnalındadır.</p>
+  {% elif parolla %}<p class="bos">Problem aşkar edilmədi.</p>
+  {% else %}<p class="bos">Göstəriləcək tapıntı yoxdur.</p>{% endif %}
+  {% if not parolla %}<p class="serh">Maliyyə və etik tapıntılar, izah və tövsiyələr yalnız lövhə parolla qorunanda göstərilir.</p>{% endif %}
+</section>
+{% endif %}
+
+<section>
+  <h2>Agent jurnalı</h2>
+  {% for x in loglar %}
+  <article class="qerar">
+    <div class="qerar-ust"><h3>{{ x.agent }}{% if x.cehd > 1 %} <span>cəhd {{ x.cehd }}</span>{% endif %}</h3>
+      <span>{% if x.saniye is not none %}{{ "%.1f"|format(x.saniye)|replace(".", ",") }} saniyə{% else %}yarımçıq qalıb{% endif %}</span></div>
+    <dl>
+      {% if x.qerar %}<dt>Qərar</dt><dd><strong>{{ x.qerar }}</strong></dd>{% endif %}
+      {% if x.xeta %}<dt>Xəta</dt><dd class="gec">{{ x.xeta }}</dd>{% endif %}
+      {% if x.sebeb %}<dt>Səbəb</dt><dd>{{ x.sebeb }}</dd>{% endif %}
+      {% if x.faktlar %}<dt>Bazadan tapılan</dt><dd><ul>{% for f in x.faktlar %}<li>{{ f }}</li>{% endfor %}</ul></dd>{% endif %}
+      {% if x.model %}<dt>Model</dt><dd class="solgun">{{ x.model }}, {{ x.giris_token }} giriş və {{ x.cixis_token }} çıxış tokeni</dd>{% endif %}
+    </dl>
+  </article>
+  {% else %}<p class="bos">Bu müraciət agentlər işə düşməzdən əvvəl daxil olub, jurnalı yoxdur.</p>{% endfor %}
+</section>
+
+<section>
+  <h2>Status tarixçəsi</h2>
+  <ul class="tarixce">{% for h in hadiseler %}<li><span>{{ h.ts|tarix }}</span><strong>{{ h.status }}</strong><span>{{ h.qeyd }}</span></li>{% endfor %}</ul>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block basliq %}{% endblock %} · Yenişəhər Xidmətləri Mərkəzi</title>
+  <link rel="stylesheet" href="/static/style.css?v=5">
+  {% block bas %}{% endblock %}
+</head>
+<body class="{% block sinif %}dar{% endblock %}">
+  <header class="ust"><div>Yenişəhər Xidmətləri Mərkəzi</div></header>
+  <main>{% block mezmun %}{% endblock %}</main>
+</body>
+</html>

@@ -11,7 +11,7 @@ import re
 import sqlite3
 from datetime import datetime, timedelta
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "yenisehar.db")
+DB_PATH = os.environ.get("YXM_DB") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "yenisehar.db")
 
 
 def connect(path=DB_PATH):

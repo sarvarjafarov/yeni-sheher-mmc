@@ -1,0 +1,47 @@
+{% extends "baza.html" %}
+{% block basliq %}Açıq müraciətlər{% endblock %}
+{% block sinif %}genis{% endblock %}
+{% block mezmun %}
+<div class="giris">
+  <h1>Açıq müraciətlər</h1>
+  <p>{{ indi|tarix }} vəziyyətinə</p>
+</div>
+<dl class="gostericiler">
+  <div><dd>{{ cemi }}</dd><dt>açıq müraciət</dt></div>
+  <div><dd class="gec">{{ gecikib }}</dd><dt>gecikib</dt></div>
+  <div><dd>{{ cemi - gecikib }}</dd><dt>vaxtında</dt></div>
+</dl>
+{% if not parolla %}<p class="parolsuz">Lövhə parolsuzdur. Maliyyə və etik tapıntıları görmək üçün .env faylında LOVHE_PAROL yazın.</p>{% endif %}
+<nav class="kecid" aria-label="Şöbələr"><div>
+  {% for s in sobeler %}<a href="#sobe-{{ s.id }}">{{ s.ad }} <span>{{ s.say }}</span></a>{% endfor %}
+</div></nav>
+{% for s in sobeler %}
+<section id="sobe-{{ s.id }}">
+  <div class="sobe-ust">
+    <h2>{{ s.ad }}</h2>
+    <p>{{ s.say }} açıq{% if s.gecikib %}, <span class="gec">{{ s.gecikib }} gecikib</span>{% endif %}</p>
+  </div>
+  <div class="sutunlar">
+    {% for status, siyahi in s.statuslar.items() %}
+    <div class="sutun">
+      <h3>{{ status }} <span>{{ siyahi|length }}</span></h3>
+      <div class="kartlar">
+        {% for m in siyahi %}
+        <article class="kart">
+          <div class="kart-ust"><a href="/lovhe/{{ m.tracking_no }}">{{ m.tracking_no }}</a><span class="tecililik{{ ' yuksek' if m.urgency == 'yüksək' }}">{{ m.urgency }}</span></div>
+          {% if m.tapinti %}<span class="analiz-nisan">Analiz: {{ m.tapinti }} tapıntı</span>{% endif %}
+          <p title="{{ m.text }}">{{ m.text }}</p>
+          <div class="kart-alt">
+            <span>{{ m.kuce }}</span>
+            <span>{{ m.icraci }}</span>
+            <span {% if m.gecikib %}class="gec"{% endif %}>{{ "Gecikib" if m.gecikib else "Son tarix" }}: {{ m.deadline|tarix }}</span>
+          </div>
+        </article>
+        {% else %}<p class="bos">Müraciət yoxdur</p>{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

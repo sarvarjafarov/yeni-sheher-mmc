@@ -1,0 +1,9 @@
+{% extends "baza.html" %}
+{% block basliq %}{{ n.nomre }}{% endblock %}
+{% block bas %}<meta name="robots" content="noindex">
+  <meta name="referrer" content="same-origin">
+  {% if davam %}<noscript><meta http-equiv="refresh" content="2"></noscript>{% endif %}
+  <script src="/static/izle.js?v=2" defer></script>{% endblock %}
+{% block mezmun %}
+<div id="izle" data-link="/izle/{{ n.nomre }}/addimlar" aria-live="polite">{% include "addimlar.html" %}</div>
+{% endblock %}

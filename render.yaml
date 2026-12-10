@@ -1,0 +1,25 @@
+# Render Blueprint. sync: false olan dəyərləri Render paneldə soruşur, onlar bura yazılmır.
+services:
+  - type: web
+    name: yenisehar-xidmetleri
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # Müraciətlər prosesin içindəki arxa planda işlənir, ona görə yalnız bir proses. Giriş loqu söndürülüb: izləmə linklərində gizli kod var
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --no-access-log
+    healthCheckPath: /muraciet
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ANTHROPIC_MODEL
+        sync: false
+      - key: LOVHE_PAROL
+        sync: false
+    # Pulsuz planda disk yoxdur: hər yenidən başlamada müraciətlər silinir, baza orijinaldan köçürülür.
+    # Saxlamaq üçün planı "starter" edin və bunları açın:
+    #   - key: YXM_DB
+    #     value: /var/data/is_bazasi.db
+    # disk:
+    #   name: baza
+    #   mountPath: /var/data
+    #   sizeGB: 1

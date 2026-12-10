@@ -1,0 +1,39 @@
+{% extends "baza.html" %}
+{% block basliq %}Müraciət göndər{% endblock %}
+{% macro xeta(ad) %}{% if xetalar[ad] %}<p class="xeta" id="x-{{ ad }}">{{ xetalar[ad] }}</p>{% endif %}{% endmacro %}
+{% macro isare(ad) %}{% if xetalar[ad] %}aria-invalid="true" aria-describedby="x-{{ ad }}"{% endif %}{% endmacro %}
+{% block mezmun %}
+<div class="giris">
+  <h1>Müraciət göndər</h1>
+  <p>Nə baş verdiyini və harada olduğunu öz sözlərinizlə yazın.</p>
+</div>
+{% if xetalar %}<p class="xeberdarliq" role="alert">Müraciət göndərilmədi. Qeyd olunan sahələri düzəldin.</p>{% endif %}
+<form method="post" action="/muraciet">
+  <fieldset>
+    <legend>Problem</legend>
+    <div class="saha">
+      <label for="metn">Nə baş verib və hansı küçədə?</label>
+      <textarea id="metn" name="metn" rows="5" minlength="5" maxlength="2000" required
+        placeholder="Məsələn: Çinar küçəsi 14-də, binanın qarşısında kanalizasiya daşıb." {{ isare("metn") }}>{{ d.metn }}</textarea>
+    </div>
+    {{ xeta("metn") }}
+  </fieldset>
+
+  <fieldset>
+    <legend>Sizinlə əlaqə</legend>
+    <div class="saha">
+      <label for="ad_soyad">Ad və soyad</label>
+      <input id="ad_soyad" name="ad_soyad" value="{{ d.ad_soyad }}" autocomplete="name" maxlength="100" required {{ isare("ad_soyad") }}>
+    </div>
+    {{ xeta("ad_soyad") }}
+    <div class="saha">
+      <label for="telefon">Telefon</label>
+      <input id="telefon" name="telefon" type="tel" value="{{ d.telefon }}" autocomplete="tel" placeholder="050 123 45 67" required {{ isare("telefon") }}>
+    </div>
+    {{ xeta("telefon") }}
+  </fieldset>
+
+  <button>Müraciəti göndər</button>
+  <p class="qeyd">Müraciətinizin mətni süni intellektlə emal olunur. Ad və telefonunuz ona göndərilmir, mətnə şəxsi məlumat yazmayın.</p>
+</form>
+{% endblock %}

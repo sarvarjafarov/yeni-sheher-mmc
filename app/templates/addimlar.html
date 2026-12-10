@@ -1,0 +1,56 @@
+<div data-veziyyet="{{ n.veziyyet }}" data-davam="{{ 1 if davam else 0 }}">
+<div class="giris">
+  <h1>{% if n.veziyyet == "hazır" %}Müraciətiniz qəbul olundu{% elif n.veziyyet == "ünvan" %}Ünvanı dəqiqləşdirin{% elif n.veziyyet == "xəta" %}Müraciət emal olunmadı{% else %}Müraciətinizə baxılır{% endif %}</h1>
+  <p>İzləmə nömrəsi: {{ n.nomre }}</p>
+</div>
+
+{% if n.veziyyet == "ünvan" %}
+<div class="qebz">
+  {% if n.tehluke %}<p class="xeberdarliq">Həyat üçün təhlükə varsa, gözləməyin: qəza xəttinə zəng edin, 012 400 01 01.</p>{% endif %}
+  {% if sahib %}
+  <p class="cavab">{{ n.sual }}</p>
+  <form method="post" action="/izle/{{ n.nomre }}/unvan">
+    <input type="hidden" name="kod" value="{{ n.kod }}">
+    <div class="saha">
+      <label for="unvan">Küçə və bina</label>
+      <input id="unvan" name="unvan" maxlength="200" placeholder="Çinar küçəsi, 14" autocomplete="off" required {% if unvan_xetasi %}aria-invalid="true" aria-describedby="x-unvan"{% endif %}>
+    </div>
+    {% if unvan_xetasi %}<p class="xeta" id="x-unvan">{{ unvan_xetasi }}</p>{% endif %}
+    <button>Ünvanı göndər</button>
+  </form>
+  {% else %}<p class="cavab">Ünvan dəqiqləşdirilir. Cavab vermək üçün müraciəti göndərəndə açılan linkdən istifadə edin.</p>{% endif %}
+</div>
+{% elif n.veziyyet == "xəta" %}
+<div class="qebz">
+  <p class="cavab">Texniki səbəbdən müraciəti emal edə bilmədik. Yazdıqlarınız itməyib.</p>
+  {% if sahib %}
+  <form method="post" action="/izle/{{ n.nomre }}/yeniden">
+    <input type="hidden" name="kod" value="{{ n.kod }}">
+    <button>Yenidən cəhd et</button>
+  </form>
+  {% endif %}
+</div>
+{% elif n.veziyyet == "hazır" %}
+<div class="qebz">
+  {% if sahib %}<p class="cavab">{{ cavab }}</p>{% endif %}
+  <dl>
+    <div><dt>İzləmə nömrəsi</dt><dd>{{ m.tracking_no }}</dd></div>
+    <div><dt>Məsul şöbə</dt><dd>{{ m.sobe }}</dd></div>
+    {% if sahib and m.icraci %}<div><dt>İcraçı</dt><dd>{{ m.icraci }}</dd></div>{% endif %}
+    <div><dt>Son tarix</dt><dd>{{ m.deadline|tarix }}</dd></div>
+    <div><dt>Status</dt><dd>{{ m.status }}</dd></div>
+  </dl>
+</div>
+{% endif %}
+
+<ol class="addimlar">
+  {% for a in addimlar %}
+  <li class="{{ {'bitdi': 'bitdi', 'işləyir': 'isleyir', 'sual': 'sual', 'xəta': 'sehv'}.get(a.veziyyet, 'gozleyir') if davam or a.veziyyet != 'işləyir' else 'gozleyir' }}">
+    <span class="nisan" aria-hidden="true">{{ {'bitdi': '✓', 'sual': '?', 'xəta': '!'}.get(a.veziyyet, '') }}</span>
+    <div><strong>{{ a.agent }}</strong>
+    <span>{% if a.qisa %}{{ a.qisa }}{% elif a.veziyyet == "xəta" %}Alınmadı{% elif a.veziyyet == "işləyir" and davam %}Yoxlanılır{% else %}Növbədədir{% endif %}</span></div>
+  </li>
+  {% endfor %}
+</ol>
+{% if n.veziyyet == "hazır" %}<p class="orta"><a href="/muraciet">Yeni müraciət göndər</a></p>{% endif %}
+</div>
